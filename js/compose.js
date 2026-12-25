@@ -32,7 +32,7 @@ const Compose = (() => {
       try { host = new URL(l.url).hostname.replace(/^www\./, ''); } catch (e) { host = l.url; }
       const desc = l.desc ? l.desc[I18n.lang === 'ar' ? 1 : 0] : '';
       items.push({ key: 'link:' + l.id, id: l.id, kind: 'link', label: l.name, sub: desc || host, extra: l.names ? [host.split('.')[0], ...l.names] : [host.split('.')[0]],
-        payload: l.url, tab: l.tab, aliases: l.aliases, pinned: pins.has('link:' + l.id) });
+        payload: l.url, tab: l.tab, pigment: Catalog.pigment(l.ck, host, l.name), aliases: l.aliases, pinned: pins.has('link:' + l.id) });
     }
     for (const st of state.sets) {
       if (!st.name || !st.urls.length) continue;
@@ -42,7 +42,7 @@ const Compose = (() => {
     for (const p of state.people) {
       if (!p.name) continue;
       items.push({ key: 'person:' + p.id, id: p.id, kind: 'person', label: p.name, sub: (p.phones[0] || p.emails[0] || ''),
-        extra: [...(p.phones || [])], person: p, aliases: p.aliases, pinned: pins.has('person:' + p.id) });
+        extra: [...(p.phones || [])], person: p, pigment: Catalog.pigment('', '', p.name), aliases: p.aliases, pinned: pins.has('person:' + p.id) });
     }
     for (const s of state.snippets) {
       if (!s.body) continue;
@@ -199,10 +199,19 @@ const Compose = (() => {
     return rtf.format(-Math.round(s / 86400), 'day');
   }
 
+  const limitOf = state => Math.max(3, Math.min(30, state.settings.results | 0 || 8));
+
+  function plan(parsed, state) {
+    if (!parsed.text) return null;
+    const kinds = parsed.scope === 'all' ? null : [parsed.scope];
+    if (kinds && !['person', 'snippet', 'command'].includes(parsed.scope)) return null;
+    return { text: parsed.text, limit: limitOf(state), kinds };
+  }
+
   function compose(raw, state, opts) {
     const o = opts || {};
-    const limit = Math.max(3, Math.min(30, state.settings.results | 0 || 8));
-    const parsed = parse(raw, state);
+    const limit = limitOf(state);
+    const parsed = o.parsed || parse(raw, state);
     const text = parsed.text;
     const rows = [];
     let chips = [];
@@ -231,7 +240,7 @@ const Compose = (() => {
       case 'task': rows.push(...taskRows(state, text).slice(0, limit * 4)); break;
       case 'note': rows.push(...noteRows(state, text).slice(0, limit * 4)); break;
       case 'person': case 'snippet': case 'command':
-        rows.push(...Engine.search(text, limit, new Set([parsed.scope])).map(h => h.item));
+        rows.push(...(o.hits || Engine.search(text, limit, new Set([parsed.scope]))).map(h => h.item));
         break;
       default: {
         if (!text) {
@@ -244,7 +253,7 @@ const Compose = (() => {
         if (color) rows.push(...colorRows(color));
         const rec = recognize(text);
         const calc = !rec && !timer && !color && Calc.looksLikeMath(text) ? calcRow(text) : null;
-        const hits = Engine.search(text, limit);
+        const hits = o.hits || Engine.search(text, limit);
         const exactAlias = hits.length && Engine.tierOf(hits[0].raw) >= Engine.Tier.ALIAS_EXACT;
         if (calc && !exactAlias) rows.push(calc);
         if (rec?.type === 'phone') rows.push(...phoneRows(rec.value));
@@ -269,5 +278,5 @@ const Compose = (() => {
     return { rows, parsed, chips, active };
   }
 
-  return { buildItems, compose, parse, recognize, engineUrl, webRow, commands };
+  return { buildItems, compose, plan, parse, recognize, engineUrl, webRow, commands };
 })();

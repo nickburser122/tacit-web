@@ -1,6 +1,6 @@
 const I18n = (() => {
   const en = {
-    search: 'Search', panel: 'Panel', copied: 'Copied', saved: 'Saved', nothing: 'Nothing yet',
+    search: 'Search', panel: 'Panel', panel_failed: 'The panel did not load. Check your connection and try again', copied: 'Copied', saved: 'Saved', nothing: 'Nothing yet',
     save: 'Save', cancel: 'Cancel', ok: 'OK', back: 'Back', opened: 'Opened',
     call: 'Call', message: 'Message', whatsapp: 'WhatsApp', email: 'Email', open: 'Open', copy: 'Copy',
     pin: 'Pin', unpin: 'Unpin', aliases: 'Aliases', edit: 'Edit', delete: 'Delete', saveLink: 'Save as link',
@@ -15,7 +15,7 @@ const I18n = (() => {
     add_row: 'Add row', filter: 'Filter', fill_initials: 'Fill initials', export_csv: 'Export CSV', import_csv: 'Import CSV',
     import_bookmarks: 'Import bookmarks', import_vcf: 'Import contacts (.vcf)', shared_aliases: 'Shared aliases',
     rows_imported: '{n} rows imported', remove_row: 'Remove row',
-    set_look: 'Look', set_theme: 'Theme', theme_system: 'System', theme_dark: 'Charcoal', theme_light: 'Bone',
+    set_look: 'Look', set_theme: 'Theme', theme_system: 'System', theme_dark: 'Ink', theme_light: 'Chalk',
     set_lang: 'Language', lang_auto: 'Automatic', set_bar_bottom: 'Search bar at bottom', set_clock: 'Clock', set_date: 'Date',
     set_results: 'Results', set_search: 'Search', set_fuzzy: 'Typo tolerance', fuzzy_off: 'Off', fuzzy_normal: 'Normal',
     fuzzy_loose: 'Loose', set_translit: 'Arabic ↔ Latin matching', set_actions: 'Actions', set_open_links: 'Open links in', set_open_search: 'Open searches in',
@@ -93,7 +93,7 @@ const I18n = (() => {
   };
 
   const ar = {
-    search: 'بحث', panel: 'اللوحة', copied: 'تم النسخ', saved: 'تم الحفظ', nothing: 'لا شيء بعد',
+    search: 'بحث', panel: 'اللوحة', panel_failed: 'لم يتم تحميل اللوحة. تحقق من الاتصال ثم حاول مجددًا', copied: 'تم النسخ', saved: 'تم الحفظ', nothing: 'لا شيء بعد',
     save: 'حفظ', cancel: 'إلغاء', ok: 'حسنًا', back: 'رجوع', opened: 'تم الفتح',
     call: 'اتصال', message: 'رسالة', whatsapp: 'واتساب', email: 'بريد', open: 'فتح', copy: 'نسخ',
     pin: 'تثبيت', unpin: 'إلغاء التثبيت', aliases: 'الأسماء المستعارة', edit: 'تعديل', delete: 'حذف', saveLink: 'حفظ كرابط',
@@ -108,7 +108,7 @@ const I18n = (() => {
     add_row: 'إضافة صف', filter: 'تصفية', fill_initials: 'ملء بالأحرف الأولى', export_csv: 'تصدير CSV', import_csv: 'استيراد CSV',
     import_bookmarks: 'استيراد الإشارات المرجعية', import_vcf: 'استيراد جهات الاتصال (.vcf)', shared_aliases: 'أسماء مشتركة',
     rows_imported: 'تم استيراد {n} صف', remove_row: 'حذف الصف',
-    set_look: 'المظهر', set_theme: 'السمة', theme_system: 'حسب النظام', theme_dark: 'فحمي', theme_light: 'عاجي',
+    set_look: 'المظهر', set_theme: 'السمة', theme_system: 'حسب النظام', theme_dark: 'حبري', theme_light: 'طباشيري',
     set_lang: 'اللغة', lang_auto: 'تلقائي', set_bar_bottom: 'شريط البحث في الأسفل', set_clock: 'الساعة', set_date: 'التاريخ',
     set_results: 'عدد النتائج', set_search: 'البحث', set_fuzzy: 'تحمّل الأخطاء الإملائية', fuzzy_off: 'إيقاف', fuzzy_normal: 'عادي',
     fuzzy_loose: 'متساهل', set_translit: 'مطابقة العربية ↔ اللاتينية', set_actions: 'الإجراءات', set_open_links: 'فتح الروابط في', set_open_search: 'فتح نتائج البحث في',

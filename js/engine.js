@@ -24,7 +24,9 @@ const Engine = (() => {
   let kindRank = {};
   let kindCount = 1;
   let usage = {};
+  let indexed = true;
   const misses = [];
+  const buffers = [new Uint16Array(64), new Uint16Array(64), new Uint16Array(64)];
 
   const encode = (tier, bonus) => tier * Tier.SCALE + Math.max(0, Math.min(9999, bonus));
   const tierOf = score => Math.floor(score / Tier.SCALE);
@@ -70,9 +72,8 @@ const Engine = (() => {
     if (n > 60) return Infinity;
     const shortest = Math.max(1, n - allowed + 1);
     if (m < shortest) return Infinity;
-    let pp = new Array(m + 1).fill(0);
-    let p = new Array(m + 1);
-    let c = new Array(m + 1);
+    let [pp, p, c] = buffers;
+    pp.fill(0);
     for (let j = 0; j <= m; j++) p[j] = j;
     for (let i = 1; i <= n; i++) {
       c[0] = i;
@@ -223,6 +224,7 @@ const Engine = (() => {
     const now = Date.now();
     const q = Norm.normalize(raw).trim();
     if (!q) return recent(limit, kinds, now);
+    warm();
     const queryWords = Norm.words(q);
     const single = queryWords.length === 1 ? queryWords[0] : q;
     const out = [];
@@ -247,12 +249,22 @@ const Engine = (() => {
   }
 
   function setItems(list) {
-    items = list.map(index);
+    items = list;
+    indexed = false;
+  }
+
+  function warm() {
+    if (indexed) return;
+    items.forEach(index);
+    indexed = true;
   }
 
   function configure(options) {
     if (options.strictness) strictness = options.strictness;
-    if (typeof options.transliterate === 'boolean') transliterate = options.transliterate;
+    if (typeof options.transliterate === 'boolean' && options.transliterate !== transliterate) {
+      transliterate = options.transliterate;
+      indexed = false;
+    }
     if (options.kindOrder) {
       kindRank = {};
       options.kindOrder.forEach((k, i) => { kindRank[k] = i; });
@@ -261,5 +273,5 @@ const Engine = (() => {
     if (options.usage) usage = options.usage;
   }
 
-  return { Tier, tierOf, setItems, search, configure, prefixDistance, frecency: Frecency, all: () => items };
+  return { Tier, tierOf, setItems, warm, search, configure, prefixDistance, frecency: Frecency, all: () => items };
 })();

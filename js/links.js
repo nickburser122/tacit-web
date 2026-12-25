@@ -28,8 +28,21 @@ const Links = (() => {
     try { return new URL(template.replace(/\{[a-z]+\}|%s/g, 'x')).origin; } catch (e) { return ''; }
   }
 
+  const hosts = new Map();
+
   function normalizeHost(value) {
-    let v = String(value || '').trim();
+    const raw = String(value || '');
+    let host = hosts.get(raw);
+    if (host === undefined) {
+      if (hosts.size > 200) hosts.clear();
+      host = parseHost(raw);
+      hosts.set(raw, host);
+    }
+    return host;
+  }
+
+  function parseHost(value) {
+    let v = value.trim();
     if (!v) return '';
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
     if (!/^https?:\/\//i.test(v)) return '';

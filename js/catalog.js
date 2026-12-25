@@ -1,72 +1,73 @@
 const Catalog = (() => {
-  const REV = 2;
-  const PACK_ON = true;
+  const REV = 3;
   const LEGACY_ENGINES = ['ddg', 'b', 'sp', 'mj', 'sx', 'g', 'w', 'd', 'tr', 'gh', 'cg', 'mdn', 'r', 'yt', 'map'];
-  const GROUPS = [["core", "Core", "الأساسية"], ["tools", "Tools", "الأدوات"], ["practice", "Practice", "التدريب"], ["experimental", "Experimental", "التجريبية"], ["print", "Print", "الطباعة"]];
-  const APPS = [
-    {"k":"a:ledger-form","g":"core","n":"Ledger Form","a":"نموذج الدفتر","u":"https://slippery-form-2-2.vercel.app/","al":["kharegy 2","khargy","ledger","خارجي","daftar form"],"de":"Pharmacy ledger entry form","da":"تسجيل خارجي الصيدلية"},
-    {"k":"a:ledger-form:folio","g":"core","n":"Ledger Form · Folio","a":"نموذج الدفتر · فوليو","u":"https://slippery-form.vercel.app/","al":[],"de":"Pharmacy ledger entry form","da":"تسجيل خارجي الصيدلية"},
-    {"k":"a:ledger-form:alt","g":"core","n":"Ledger Form · Alt","a":"نموذج الدفتر · بديل","u":"https://datakid-github-io.vercel.app/","al":[],"de":"Pharmacy ledger entry form","da":"تسجيل خارجي الصيدلية"},
-    {"k":"a:parser","g":"core","n":"Parser","a":"المحلل","u":"https://lx-parser.vercel.app/","al":["kharegy 0","mohalel","khargy 0","خارجي","parser","dashboard"],"de":"Parses raw claim data","da":"متابعة بيان الخارجي"},
-    {"k":"a:parser:alt","g":"core","n":"Parser · Alt","a":"المحلل · بديل","u":"https://simpledashboard21.netlify.app/","al":[],"de":"Parses raw claim data","da":"متابعة بيان الخارجي"},
-    {"k":"a:workspace","g":"core","n":"Workspace","a":"مجموعات دوائية","u":"https://desktop-ru4x.vercel.app/","al":["majmoat dawaeya","drug groups","majmoaat"],"de":"Drug-group workspace","da":"مساحة عمل المجموعات الدوائية"},
-    {"k":"a:drug-list","g":"core","n":"Drug List","a":"قائمة الأدوية","u":"https://searchbar-five-beta.vercel.app/","al":["listet el-adwia","لستة الادوية","adwia","list","magany","majani"],"de":"Searchable master drug list","da":"قائمة الأدوية القابلة للبحث"},
-    {"k":"a:drug-list:full","g":"core","n":"Drug List · Full","a":"قائمة الأدوية · الكامل","u":"https://lx-search-kappa.vercel.app/","al":["kamel","complete"],"de":"Searchable master drug list","da":"قائمة الأدوية القابلة للبحث"},
-    {"k":"a:drug-list:alt","g":"core","n":"Drug List · Alt","a":"قائمة الأدوية · بديل","u":"https://ag-search.vercel.app/","al":[],"de":"Searchable master drug list","da":"قائمة الأدوية القابلة للبحث"},
-    {"k":"a:paid-calculator","g":"core","n":"Paid Calculator","a":"المنفذ والتحمل","u":"https://newlist-eta.vercel.app/","al":["monfaz wal tahamol","monfaz","tahamol","copay"],"de":"Paid amount and co-pay","da":"حساب المنفذ ونسبة التحمل"},
-    {"k":"a:paid-calculator:alt","g":"core","n":"Paid Calculator · Daleel 460","a":"المنفذ والتحمل · دليل قرار 460","u":"https://460-prices.vercel.app/","al":["dalil","qarar 460","decision 460","asaar","اسعار الخدمات"],"de":"Service price statement under Decision 460","da":"بيان باسعار الخدمات بقرار 460"},
-    {"k":"a:protocols","g":"core","n":"Protocols","a":"بروتوكولات الصرف","u":"https://strong-snickerdoodle-02a92f.netlify.app/","al":["brotokolat el-sarf","sarf","dispensing"],"de":"Dispensing protocol reference","da":"مرجع بروتوكولات الصرف"},
-    {"k":"a:index-builder","g":"core","n":"Index Builder","a":"فهرس الأدوية","u":"https://lx-index.vercel.app/","al":["fehres el-adwia","drug index","fahras"],"de":"Builds the drug index","da":"بناء فهرس الأدوية"},
-    {"k":"a:dafter","g":"core","n":"Dafter","a":"دفتر الحركة","u":"https://daftar-psi-two.vercel.app/","al":["daftar el-haraka","daftar","movement"],"de":"Monthly movement ledger","da":"تسجيل المنصرف الشهري للصيدلية"},
-    {"k":"a:id-dates","g":"tools","n":"Number Tools","a":"أدوات الأرقام","u":"https://lx-id.vercel.app/","al":["adawat el-arqam","number tools","arqam","raqm","ارقام","raqm qawmy","national id","dates","tarikh","id tools","hawia","adawat el-hawia","رقم قومي","تواريخ","هوية"],"de":"National ID and date utilities","da":"أدوات الرقم القومي والتواريخ"},
-    {"k":"a:id-dates:contacts","g":"tools","n":"Number Tools · Contact Tools","a":"أدوات الأرقام · أدوات جهات الاتصال","u":"https://contact-flow-web-orpin.vercel.app/","al":["contact flow","contacts","phone numbers","arqam el-hatef","hatef","vcard","ارقام الهاتف","هاتف","جهات اتصال"],"de":"Import, clean up and export contacts","da":"استيراد جهات الاتصال وتنظيفها وتصديرها"},
-    {"k":"a:roi","g":"tools","n":"ROI Calculator","a":"عائد الاستثمار","u":"https://roi-calc-express.vercel.app/","al":["roi","aid al-istithmar","return on investment","sare3","saree3","quick"],"de":"Return-on-investment calculator","da":"حاسبة عائد الاستثمار"},
-    {"k":"a:roi:full","g":"tools","n":"ROI Calculator · Full","a":"عائد الاستثمار · الكامل","u":"https://roi-calculator-eight-omega.vercel.app/","al":["kamel","complete"],"de":"Return-on-investment calculator","da":"حاسبة عائد الاستثمار"},
-    {"k":"a:survival-mirror","g":"tools","n":"Survival Mirror","a":"منحنى البقاء","u":"https://survival-mirror.vercel.app/","al":["monhna el-baqaa","life expectancy","baqaa"],"de":"Personal survival-curve estimate","da":"تقدير منحنى البقاء الشخصي"},
-    {"k":"a:qisma-mizan","g":"tools","n":"Qisma / Mizan","a":"قسمة العوائد","u":"https://m-izan.vercel.app/","al":["qisma el-awaed"],"de":"Shareholder split and balance","da":"قسمة إيرادات هيئة التأمين"},
-    {"k":"a:qisma-mizan:qisma","g":"tools","n":"Qisma / Mizan · Qisma","a":"قسمة العوائد · قسمة","u":"https://shareholders-coral.vercel.app/","al":["shareholders"],"de":"Shareholder split and balance","da":"قسمة إيرادات هيئة التأمين"},
-    {"k":"a:solver","g":"tools","n":"Solver","a":"حل المعادلات","u":"https://solver-clone.vercel.app/","al":["hal el-moadalat","solver","equations","moadla"],"de":"Equation solver","da":"حل المعادلات والمسائل الحسابية"},
-    {"k":"a:pattern-recognition","g":"tools","n":"Text Pattern Recognition","a":"التعرف على أنماط النصوص","u":"https://pattern-recognition-sooty.vercel.app/","al":["taaruf anmat","pattern recognition","text pattern","pattern","انماط","أنماط","fahs el-asala","asala","ai detector","authenticity","c2pa","forensics","كشف","ذكاء اصطناعي","تزييف"],"de":"Provenance and pattern analysis, on-device","da":"كشف الصور والنصوص المولّدة وتحليل الأنماط"},
-    {"k":"a:pattern-recognition:alt","g":"tools","n":"Text Pattern Recognition · iCleaner","a":"التعرف على أنماط النصوص · منظّف","u":"https://icleaner-woad.vercel.app/","al":["cleaner","monazef"],"de":"Provenance and pattern analysis, on-device","da":"كشف الصور والنصوص المولّدة وتحليل الأنماط"},
-    {"k":"a:plan-maker","g":"tools","n":"Planner","a":"الخطة","u":"https://rushed-plan.vercel.app/","al":["el-khetta","khetta","plan","kheta","sare3","saree3","quick","rushed"],"de":"Recurring visit schedule","da":"توليد خطة مرور دورية"},
-    {"k":"a:plan-maker:full","g":"tools","n":"Planner · Full","a":"الخطة · الكامل","u":"https://plan-maker-tan.vercel.app/","al":["kamel","complete"],"de":"Recurring visit schedule","da":"توليد خطة مرور دورية"},
-    {"k":"a:plan-maker:alt","g":"tools","n":"Planner · Alt","a":"الخطة · بديل","u":"https://alt-plan-maker.vercel.app/","al":[],"de":"Recurring visit schedule","da":"توليد خطة مرور دورية"},
-    {"k":"a:criteria-builder","g":"tools","n":"Criteria Builder","a":"بناء المعايير","u":"https://facilities-demo-tau.vercel.app/","al":["maayir","criteria","معايير","facilities"],"de":"Scoring and ranking criteria","da":"بناء معايير التقييم والترتيب"},
-    {"k":"a:criteria-builder:rubric","g":"tools","n":"Criteria Builder · Rubric","a":"بناء المعايير · سلّم التقييم","u":"https://ranking-builder-demo.vercel.app/","al":["ranking","ranking builder","sollam"],"de":"Scoring and ranking criteria","da":"بناء معايير التقييم والترتيب"},
-    {"k":"a:criteria-builder:waymark","g":"tools","n":"Criteria Builder · Waymark","a":"بناء المعايير · وايمارك","u":"https://waymark-hazel.vercel.app/#route","al":["routing","clinic flow","equations","معادلات"],"de":"Care routing, clinic flow and equations","da":"مسار الرعاية وتدفق العيادة والمعادلات"},
-    {"k":"a:harvest-studio","g":"tools","n":"Harvest Studio","a":"الحصاد","u":"https://harvest-studio-phi.vercel.app/","al":["harvest","harvest studio","alhasad","hasad","favicon","favicons","icons","icon","ayqunat","ayqonat","الحصاد","حصاد","ايقونات","أيقونات","ايقونة"],"de":"App favicons, glyph tracing and set colouring","da":"أيقونات التطبيقات وتلوين المجموعة"},
-    {"k":"a:power-query-manager","g":"tools","n":"Power Query Manager","a":"مدير Power Query","u":"https://power-query-manager.vercel.app/","al":["pq","power query","powerquery","queries","m language","باور كويري","استعلامات"],"de":"Power Query viewer and manager","da":"عارض ومدير Power Query"},
-    {"k":"a:typing-practice","g":"practice","n":"Typing Practice","a":"تمرين الكتابة","u":"https://typing-practice-wine-eta.vercel.app/","al":["tamreen el-kitaba","tadreeb","tadreeb kitaba","typing","typing practice","typing test","tarq","keyboard","kitaba","تدريب","تدريب كتابة","كتابة","تمرين","طرق"],"de":"Keyboard typing practice","da":"تدريب على الكتابة بلوحة المفاتيح"},
-    {"k":"a:platen","g":"practice","n":"Platen","a":"بلاتن","u":"https://platen-2zj1.vercel.app/#/t/python/values-types/assignment/a","al":["coding","programming","code","practice","exercises","python","py","javascript","js","typescript","ts","java","cpp","csharp","go","golang","rust","sql","bash","shell","html","css","php","ruby","kotlin","swift","dart","lua","matlab","scala","perl","haskell","برمجة","كود","تمارين","تدريب","بايثون","جافاسكريبت","جافا","تايب سكريبت","سي","سي شارب","جو","راست","اس كيو ال"],"de":"Coding practice","da":"تدريب على البرمجة"},
-    {"k":"a:reaction-time","g":"practice","n":"Reaction Time","a":"زمن رد الفعل","u":"https://reaction-time-lovat-mu.vercel.app/","al":["lull","reflex","reflexes","input timing","رد الفعل","ردة الفعل","زمن الاستجابة"],"de":"Reaction time and input timing practice","da":"تدريب على زمن رد الفعل وتوقيت الإدخال"},
-    {"k":"a:to-do","g":"experimental","n":"To Do","a":"المهام","u":"https://to-do-cyan-theta.vercel.app/","al":["maham","taqarir","reports","todo","تقارير"],"de":"Task and report tracker","da":"متابعة المهام والتقارير"},
-    {"k":"a:entity-tracker","g":"experimental","n":"Entity Tracker","a":"بيان جهات متعاقدة","u":"https://entity-tracker-pi.vercel.app/","al":["bayan gehat","gehat","contracted entities"],"de":"Tracks contracted entities","da":"تتبع الجهات المتعاقدة"},
-    {"k":"a:entity-tracker:alt","g":"experimental","n":"Entity Tracker · Alt","a":"بيان جهات متعاقدة · بديل","u":"https://entity-viewer.vercel.app/","al":["entity viewer","viewer"],"de":"Contracted entities statement from xlsx, xls and csv files","da":"بيان الجهات المتعاقدة من ملفات xlsx وxls وcsv"},
-    {"k":"a:pillbug","g":"experimental","n":"Pharmacy Tools","a":"أدوات الصيدلية","u":"https://pillbug.vercel.app/","al":["adawat saydaliya","pharmacy tools","صيدلية","pillbugs","lists","edarat qawaem","قوائم"],"de":"Lists, tasks and unit and price converter","da":"إدارة القوائم ومحول الوحدات والأسعار"},
-    {"k":"a:pillbug:bugvert","g":"experimental","n":"Pharmacy Tools · Bugvert","a":"أدوات الصيدلية · محول الوحدة","u":"https://bugvert.vercel.app/","al":["converter","unit converter","price converter","mohawel","mohawel wahda","محول","وحدة","وحدات"],"de":"Lists, tasks and unit and price converter","da":"إدارة القوائم ومحول الوحدات والأسعار"},
-    {"k":"a:prep","g":"experimental","n":"Data Prep","a":"تجهيز البيانات","u":"https://duckbench2.vercel.app/","al":["tagheez","tagheez el-bayanat","data"],"de":"Prepare and sift datasets","da":"تجهيز البيانات وتنقيتها"},
-    {"k":"a:prep:floe","g":"experimental","n":"Data Prep · Floe","a":"تجهيز البيانات · فلو","u":"https://polars-desktop-demo.vercel.app/","al":["polars"],"de":"Prepare and sift datasets","da":"تجهيز البيانات وتنقيتها"},
-    {"k":"a:prep:duckbench","g":"experimental","n":"Data Prep · Legacy","a":"تجهيز البيانات · قديم","u":"https://duckbench.vercel.app/","al":["duckbench","adeem"],"de":"Prepare and sift datasets","da":"تجهيز البيانات وتنقيتها"},
-    {"k":"a:text-tools","g":"experimental","n":"Text Tools","a":"أدوات النصوص","u":"https://data-cleaner-coral.vercel.app/","al":["adawat nosos","text tools","تنظيف","tanqya","data cleaner"],"de":"Clean and reshape text and tables","da":"تنظيف النصوص والجداول"},
-    {"k":"a:text-tools:text","g":"experimental","n":"Text Tools · Text","a":"أدوات النصوص · نصوص","u":"https://text-tools-kohl.vercel.app/","al":["nosos"],"de":"Clean and reshape text and tables","da":"تنظيف النصوص والجداول"},
-    {"k":"a:draw","g":"experimental","n":"Draw","a":"الرسم البياني","u":"https://draw-gold.vercel.app/","al":["rasm bayani","rasm","draw","chart","rasm bayan"],"de":"Charts and diagram tool","da":"أداة رسم المخططات"},
-    {"k":"a:gitlink","g":"experimental","n":"GitLink","a":"إحصائيات جيتهب","u":"https://gitlink-gilt.vercel.app/","al":["gitlink","github","jithub","followers","جيتهب"],"de":"GitHub followers, viewers and profile stats","da":"متابعين وزوار وإحصائيات جيتهب"},
-    {"k":"a:paper","g":"print","n":"Paper","a":"ورقة","u":"https://el-messiry.netlify.app/","al":["waraqa","paper","warqa","print","tebaa"],"de":"Part of the print toolset","da":"جزء من أدوات الطباعة"},
-    {"k":"a:thread","g":"print","n":"Thread","a":"خيط","u":"https://willowy-centaur-417620.netlify.app/","al":["khait","thread","kheit","print","tebaa"],"de":"Part of the print toolset","da":"جزء من أدوات الطباعة"},
-    {"k":"a:adad","g":"print","n":"Adad","a":"عدّاد","u":"https://visit-tracker-xi.vercel.app/","al":["adad","addad","aadad","visit tracker","visit allowance","allowances","badalat","badalat el-moror","intiqalat","moror","kashf","عداد","بدلات","انتقالات","مرور","كشوف"],"de":"Visit allowances from Excel, with PDF statements","da":"حساب بدلات المرور وإصدار كشوف PDF"},
-    {"k":"a:font-maker","g":"print","n":"Font Maker","a":"صانع الخطوط","u":"https://simple-font-maker.vercel.app/","al":["sane3 el-khotot","font","fonts","font maker","handwriting","handwriting font","khat","khat yad","khotot","خط","خط يد","خط اليد","خطوط"],"de":"Turn your handwriting into a font","da":"تحويل خط اليد إلى خط"},
-    {"k":"a:letters","g":"print","n":"Letters","a":"خطابات","u":"https://letters-kohl.vercel.app/","al":["khetabat","khitabat","khetab","letters","letter","gawabat","jawabat","print","tebaa","خطابات","خطاب","جوابات"],"de":"Letters analysis by entity and user","da":"تحليل بيانات الخطابات حسب الجهة والمستخدم"},
-    {"k":"a:masar","g":"print","n":"Masar","a":"مسار","u":"https://msar-seven.vercel.app/","al":["masar","msar","masaar","moror","visits","visit analysis","print","tebaa","مسار","مرور","زيارات"],"de":"Visit analysis by member, entity and area","da":"تحليل زيارات المرور حسب العضو والجهة والمنطقة"},
-    {"k":"a:bayan","g":"print","n":"Bayan","a":"بيان","u":"https://bayan-mauve.vercel.app/","al":["bayan","bayaan","bayyan","roshetta","roshetat","rosheta","prescription","prescriptions","extract","xlsx","print","tebaa","بيان","روشتة","روشتات","وصفة","وصفات","استخراج"],"de":"Extract prescription data from special xlsx files","da":"استخراج بيانات الروشتات من ملفات xlsx الخاصة"},
-    {"k":"a:basic-cover","g":"print","n":"Basic Cover","a":"الغلاف الأساسي","u":"https://basic-cover.vercel.app/","al":["cover","covers","cards","ghilaf","tebaa","غلاف","أغلفة","بطاقات","طباعة"],"de":"Printable cover cards with print settings","da":"بطاقات غلاف للطباعة مع إعدادات الطباعة"}
-  ];
+  const HIDDEN = ['tacit'];
+  const PIGMENTS = ['lapis', 'madder', 'malachite', 'orpiment', 'tyrian', 'verdigris', 'bone', 'indigo'];
+  const GROUPS = Fihrist.groups.map(g => [g.id, g.en, g.ar]);
+
+  const HOST_PIGMENTS = {
+    'mail.google.com': 'madder', 'youtube.com': 'tyrian', 'web.whatsapp.com': 'malachite', 'calendar.google.com': 'lapis',
+    'drive.google.com': 'orpiment', 'openstreetmap.org': 'verdigris', 'lingva.ml': 'indigo', 'wikipedia.org': 'bone',
+    'github.com': 'indigo', 'f-droid.org': 'lapis'
+  };
+
+  const MOVED_KEYS = {
+    'a:plan-maker': 'a:mishwar', 'a:plan-maker:full': 'a:plan-maker', 'a:solver': 'a:solver:alt', 'a:reaction-time': 'a:reaction-time:full'
+  };
+
+  const MOVED_URLS = {
+    'https://platen-2zj1.vercel.app/#/t/python/values-types/assignment/a': 'https://platen-five.vercel.app/'
+  };
+
+  const OLD_NAMES = {
+    'https://rushed-plan.vercel.app/': 'Planner',
+    'https://plan-maker-tan.vercel.app/': 'Planner · Full',
+    'https://alt-plan-maker.vercel.app/': 'Planner · Alt',
+    'https://solver-clone.vercel.app/': 'Solver',
+    'https://reaction-time-lovat-mu.vercel.app/': 'Reaction Time',
+    'https://power-query-manager.vercel.app/': 'Power Query Manager'
+  };
 
   const engineKey = prefix => 'e:' + prefix;
   const isEngineKey = ck => ck.charCodeAt(0) === 101;
   const normUrl = u => String(u || '').trim().toLowerCase().replace(/\/+$/, '');
 
+  function flatten(tool) {
+    const tags = list => (list || []).filter(a => a.length > 1);
+    const shared = { g: tool.group, p: tool.pigment };
+    if (!tool.variants) {
+      return [{ ...shared, k: 'a:' + tool.id, n: tool.en, u: tool.url, al: tags(tool.aliases), names: [tool.ar], a: tool.ar, desc: [tool.den, tool.dar] }];
+    }
+    return tool.variants.map((v, i) => {
+      const main = i === (tool.def || 0);
+      const ar = main ? tool.ar : tool.ar + ' · ' + v.ar;
+      return {
+        ...shared,
+        k: 'a:' + tool.id + (main ? '' : ':' + v.id),
+        n: main ? tool.en : tool.en + ' · ' + v.en,
+        u: v.url,
+        al: [...new Set([...(main ? tags(tool.aliases) : []), ...tags(v.aliases)])],
+        names: main && v.id !== 'main' ? [ar, v.en, v.ar] : [ar],
+        a: ar,
+        desc: [v.den || tool.den, v.dar || tool.dar]
+      };
+    });
+  }
+
+  const APPS = Fihrist.tools.filter(tool => !HIDDEN.includes(tool.id)).flatMap(flatten);
+  const BY_KEY = new Map(APPS.map(a => [a.k, a]));
+
+  function pigment(ck, host, label) {
+    const app = ck && BY_KEY.get(ck);
+    if (app) return app.p;
+    if (HOST_PIGMENTS[host]) return HOST_PIGMENTS[host];
+    let h = 0;
+    for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
+    return PIGMENTS[h % PIGMENTS.length];
+  }
+
   function makeLink(a, uid) {
-    return { id: uid(), name: a.n, url: a.u, aliases: a.al.slice(), pinned: false, ck: a.k, names: [a.a], desc: [a.de, a.da], grp: a.g };
+    return { id: uid(), name: a.n, url: a.u, aliases: a.al.slice(), pinned: false, ck: a.k, names: a.names, desc: a.desc, grp: a.g };
   }
 
   function readMeta(state) {
@@ -75,13 +76,32 @@ const Catalog = (() => {
     return { rev: Number(meta.rev) || 0, dropped: meta.dropped.filter(k => typeof k === 'string') };
   }
 
+  function adopt(links) {
+    const byUrl = new Map(APPS.map(a => [normUrl(a.u), a]));
+    const known = new Set(APPS.flatMap(a => a.al));
+    for (const row of links) {
+      if (!row.ck || isEngineKey(row.ck)) continue;
+      row.url = MOVED_URLS[row.url] || row.url;
+      const app = byUrl.get(normUrl(row.url));
+      if (!app) {
+        row.ck = MOVED_KEYS[row.ck] || row.ck;
+        continue;
+      }
+      if (row.name === OLD_NAMES[row.url]) {
+        row.name = app.n;
+        row.aliases = [...new Set([...app.al, ...(row.aliases || []).filter(a => !known.has(a))])];
+      }
+      Object.assign(row, { ck: app.k, names: app.names, desc: app.desc, grp: app.g });
+    }
+  }
+
   function sync(state, uid, fresh) {
     const meta = readMeta(state);
     if (meta && meta.rev >= REV) {
       state.catalog = meta;
       return;
     }
-    const dropped = new Set(meta ? meta.dropped : []);
+    const dropped = new Set(meta ? meta.dropped.map(k => MOVED_KEYS[k] || k) : []);
     const known = !!meta;
     const byPrefix = new Map();
     for (const e of state.engines) byPrefix.set(String(e.prefix || '').toLowerCase(), e);
@@ -101,18 +121,21 @@ const Catalog = (() => {
       state.engines.push(row);
       byPrefix.set(d.prefix, row);
     }
-    if (PACK_ON) {
-      const byUrl = new Map();
-      for (const l of state.links) byUrl.set(normUrl(l.url), l);
-      for (const a of APPS) {
-        if (dropped.has(a.k)) continue;
-        const have = byUrl.get(normUrl(a.u));
-        if (have) {
-          if (!have.ck) have.ck = a.k;
-          continue;
-        }
-        state.links.push(makeLink(a, uid));
+    if (known) adopt(state.links);
+    const byUrl = new Map();
+    const keys = new Set();
+    for (const l of state.links) {
+      byUrl.set(normUrl(l.url), l);
+      if (l.ck) keys.add(l.ck);
+    }
+    for (const a of APPS) {
+      if (dropped.has(a.k) || keys.has(a.k)) continue;
+      const have = byUrl.get(normUrl(a.u));
+      if (have) {
+        if (!have.ck) have.ck = a.k;
+        continue;
       }
+      state.links.push(makeLink(a, uid));
     }
     state.catalog = { rev: REV, dropped: [...dropped] };
   }
@@ -122,7 +145,7 @@ const Catalog = (() => {
   }
 
   function appEntries() {
-    return APPS.map(a => ({ ck: a.k, name: a.n, alt: a.a, group: a.g }));
+    return APPS.map(a => ({ ck: a.k, name: a.n, alt: a.a, group: a.g, pigment: a.p }));
   }
 
   function present(state) {
@@ -167,7 +190,7 @@ const Catalog = (() => {
       unmark(state, ck);
       return true;
     }
-    const a = APPS.find(x => x.k === ck);
+    const a = BY_KEY.get(ck);
     if (!a || state.links.some(l => l.ck === ck)) return false;
     state.links.push(makeLink(a, uid));
     unmark(state, ck);
@@ -184,5 +207,5 @@ const Catalog = (() => {
     return n;
   }
 
-  return { REV, GROUPS, APPS, sync, engineEntries, appEntries, present, remove, restore, removeAll, restoreAll, markDropped };
+  return { REV, GROUPS, APPS, PIGMENTS, pigment, sync, engineEntries, appEntries, present, remove, restore, removeAll, restoreAll, markDropped };
 })();

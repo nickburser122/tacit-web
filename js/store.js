@@ -138,6 +138,7 @@ const Store = (() => {
   const listeners = new Set();
   let saveTimer = null;
   let pending = false;
+  let usageRev = 0;
 
   function persist() {
     clearTimeout(saveTimer);
@@ -173,6 +174,7 @@ const Store = (() => {
   function touch(key) {
     if (!key || !state.settings.learn) return;
     Engine.frecency.bump(state.usage, key, Date.now());
+    usageRev++;
     schedule();
   }
 
@@ -214,6 +216,7 @@ const Store = (() => {
 
   return {
     get state() { return state; },
+    get usageRev() { return usageRev; },
     uid, splitList, changed, replace, reset, fresh, merge, touch, pruneUsage, resetUsage, flush,
     onChange: fn => listeners.add(fn)
   };

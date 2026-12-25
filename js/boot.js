@@ -1,5 +1,5 @@
 (function () {
-  var colors = { dark: '#131211', light: '#ebe9e4' };
+  var colors = { dark: '#101216', light: '#eceef0' };
   try {
     var raw = localStorage.getItem('tacit.boot');
     var s = raw ? JSON.parse(raw) : (JSON.parse(localStorage.getItem('tacit.v1') || '{}').settings || {});

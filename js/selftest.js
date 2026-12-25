@@ -521,18 +521,63 @@
       const assets = [...page.matchAll(/(?:src|href)="((?:js|css|fonts)\/[^"]+)"/g)].map(m => m[1]);
       const missing = assets.filter(a => !worker.includes("'" + a + "'"));
       check('service worker caches every asset', assets.length > 20 && missing.length === 0, missing);
+      check('service worker caches lazy assets', ['js/panel.js', 'css/panel.css', 'js/search-worker.js'].every(a => worker.includes("'" + a + "'")), null);
       check('csp forbids inline script', /script-src 'self'(?:;|")/.test(page) && !/<script>[^<]/.test(page) && !/ on[a-z]+="/.test(page), null);
       check('referrer policy set', /name="referrer" content="no-referrer"/.test(page), null);
       const loaded = [...page.matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]);
       const testPage = await (await fetch('selftest.html')).text();
-      const missingInTest = loaded.filter(s => !['js/ui.js', 'js/panel.js', 'js/app.js', 'js/start.js', 'js/boot.js'].includes(s) && !testPage.includes('"' + s + '"'));
+      const missingInTest = loaded.filter(s => !['js/ui.js', 'js/lazy.js', 'js/app.js', 'js/start.js', 'js/boot.js'].includes(s) && !testPage.includes('"' + s + '"'));
       check('selftest loads the same modules', missingInTest.length === 0, missingInTest);
     } catch (e) {
       check('asset checks reachable', false, String(e));
     }
   }
 
-  clipboardChecks().then(moreChecks).then(() => {
+  async function searchChecks() {
+    const state = Store.fresh();
+    const items = Compose.buildItems(state);
+    const settle = plan => new Promise(resolve => {
+      const now = Search.query(plan, resolve);
+      if (now) resolve(now);
+    });
+    const shape = hits => JSON.stringify(hits.map(h => [h.item.key, h.raw]));
+    Search.configure({ strictness: 'normal', transliterate: true, kindOrder: state.settings.kindOrder, usage: {} });
+    Search.setItems(items);
+    Search.start();
+    for (let i = 0; i < 100 && !Search.ready; i++) await new Promise(r => setTimeout(r, 20));
+    check('search worker starts', Search.ready, Search.ready);
+    const wrong = [];
+    for (const text of ['ledger', 'gmial', 'خط', 'drug li', 'solver', 'yt']) {
+      const hits = await settle({ text, limit: 8, kinds: null });
+      if (shape(hits) !== shape(Engine.search(text, 8))) wrong.push(text);
+    }
+    check('search worker matches local ranking', wrong.length === 0, wrong);
+    let seen = null;
+    const deferred = Search.query({ text: 'planner', limit: 8, kinds: null }, hits => { seen = hits; });
+    Search.flush();
+    check('search flush answers at once', deferred === null && seen && seen[0].item.label === 'Planner', seen && seen.length);
+    Search.retire();
+    const fallback = Search.query({ text: 'parser', limit: 8, kinds: null }, () => {});
+    check('search falls back without a worker', !Search.ready && fallback && fallback[0].item.label === 'Parser', fallback && fallback.length);
+
+    const old = Store.merge({
+      version: 2,
+      catalog: { rev: 2, dropped: ['a:plan-maker:alt'] },
+      links: [
+        { id: 'p', name: 'Planner', url: 'https://rushed-plan.vercel.app/', aliases: ['mine'], ck: 'a:plan-maker' },
+        { id: 'q', name: 'My plans', url: 'https://plan-maker-tan.vercel.app/', aliases: [], ck: 'a:plan-maker:full' },
+        { id: 'w', name: 'Paper', url: 'https://el-messiry.netlify.app/', aliases: [], ck: 'a:paper' }
+      ]
+    });
+    const row = id => old.links.find(l => l.id === id);
+    check('fihrist update follows moved tools', row('p').ck === 'a:mishwar' && row('p').name === 'Plan Maker Lite' && row('p').aliases.includes('mine') && row('q').ck === 'a:plan-maker', [row('p'), row('q')]);
+    check('fihrist update keeps renamed and retired links', row('q').name === 'My plans' && !!row('w') && !old.links.some(l => l.ck === 'a:plan-maker:alt'), null);
+    const cks = old.links.filter(l => l.ck).map(l => l.ck);
+    check('fihrist update adds no duplicates', new Set(cks).size === cks.length && cks.includes('a:bitshelf'), cks.length);
+    check('every app has a known pigment', Catalog.APPS.every(a => Catalog.PIGMENTS.includes(a.p)), null);
+  }
+
+  clipboardChecks().then(moreChecks).then(searchChecks).catch(e => check('selftest completed', false, String(e))).then(() => {
     const fails = results.filter(r => r.startsWith('FAIL'));
     document.getElementById('out').textContent = `${results.length - fails.length}/${results.length} passed\n\n` + results.join('\n');
     console.log(`SELFTEST ${results.length - fails.length}/${results.length} passed`);

@@ -2,7 +2,7 @@
 
 A quiet start page for the web. One line opens any link or contact, answers small questions, and keeps the little things you would otherwise lose. Keyboard first, installable, offline, English and Arabic.
 
-Charcoal by night, bone by day, with one ember accent. The sun/moon button in the corner flips the theme in a tap, and `Alt + T` does the same from the keyboard. A faint glow crosses the top of the page with the real hour of the day. The search bar never moves: the clock fades out above it while you type, and the results open below.
+Every link has a pigment: lapis, madder, malachite, orpiment, tyrian, verdigris, bone or indigo. The home screen is a paint set of your most used links, and whatever is selected fills the search bar with its pigment. Fihrist tools use the pigment assigned to them in the index; other links get a stable one from their name. The sun/moon button in the corner or `Alt + T` flips between ink and chalk. On desktop the search bar never moves: the clock hides above it while you type, and the results open below.
 
 ## What you can type
 
@@ -91,6 +91,14 @@ Backups live in the panel under Data. `Export encrypted` protects the file with 
 Everything is stored in your browser only. Tacit makes no network requests of its own: the page's content security policy only allows files from its own origin, and links you open do not receive a referrer. Addresses starting with `javascript:`, `data:`, `vbscript:`, `blob:` or `file:` are refused everywhere, including in imported backups and CSV files. Tracking parameters (`utm_*`, `fbclid`, `gclid` and similar) are stripped from links you type or save, and the `Remove tracking from copied link` command cleans whatever link is on your clipboard. Both can be switched off in Settings.
 
 ## Develop
+
+Entry pages are `index.html` (`?q=text` fills the field, `&go=1` opens the top result) and `selftest.html`. All user data lives in `localStorage` under `tacit.v1`.
+
+Search runs in `js/search-worker.js`. `js/search.js` answers on the main thread until the worker is ready, whenever a reply takes longer than 60 ms, and permanently after a worker error or three slow replies in a row. The panel and its styles load after the first screen through `js/lazy.js`.
+
+The service worker serves every file from its cache and does not refetch in the background. Bump `CACHE` in `sw.js` with every release, otherwise returning visitors keep the old files.
+
+The tool index is `js/fihrist.js`: the Fihrist JSON assigned to `const Fihrist`. After replacing it, bump `REV` in `js/catalog.js` so existing users receive the new tools. Links they renamed or removed are left alone.
 
 No build step and no dependencies. Serve the folder with any static server and open `index.html`. Open `selftest.html` to run the self tests, which are reported in the page and the console. When you add a script, list it in `index.html`, `selftest.html` and the asset list in `sw.js`; a self test fails if the service worker list falls out of step.
 

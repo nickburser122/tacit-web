@@ -1,4 +1,4 @@
-const Panel = (() => {
+const PanelView = (() => {
   const { el } = UI;
   const t = k => I18n.t(k);
   let root = null;
@@ -401,7 +401,7 @@ const Panel = (() => {
         for (const e of members) {
           const tag = sec.tag(e);
           const button = el('button', { type: 'button', class: 'pill', 'aria-pressed': 'true', dir: 'auto', onclick: () => flip(e.ck) },
-            el('span', { text: sec.label(e) }), tag ? el('span', { class: 'pill-tag', text: tag }) : null);
+            e.pigment ? el('span', { class: 'pill-dot', 'data-pigment': e.pigment }) : null, el('span', { text: sec.label(e) }), tag ? el('span', { class: 'pill-tag', text: tag }) : null);
           pills.set(e.ck, button);
           box.append(button);
         }

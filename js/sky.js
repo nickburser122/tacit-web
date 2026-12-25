@@ -36,16 +36,12 @@ const Sky = (() => {
   function apply(root, date, accent) {
     const s = at(date);
     const style = root.style;
-    style.setProperty('--sky-hue', s.hue.toFixed(1));
-    style.setProperty('--sky-i', s.intensity.toFixed(3));
-    style.setProperty('--sun-x', s.x.toFixed(2) + '%');
-    style.setProperty('--sun-y', s.y.toFixed(2) + '%');
     if (accent === 'graphite') {
       style.setProperty('--hue', s.hue.toFixed(1));
       style.setProperty('--acc-s', '0%');
     } else if (fixedHue[accent] !== undefined) {
       style.setProperty('--hue', String(fixedHue[accent]));
-      style.setProperty('--acc-s', '58%');
+      style.setProperty('--acc-s', '82%');
     } else {
       style.setProperty('--hue', s.hue.toFixed(1));
       style.setProperty('--acc-s', s.sat.toFixed(1) + '%');

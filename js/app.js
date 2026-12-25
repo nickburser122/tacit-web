@@ -13,10 +13,16 @@ const App = (() => {
   const dateEl = $('clock-date');
   const enginesEl = $('engines');
   const themeButton = $('theme-button');
+  const searchBar = $('search-bar');
+  const region = $('results-region');
   const themeMetas = document.querySelectorAll('meta[name="theme-color"]');
-  const THEME_COLORS = { dark: '#131211', light: '#ebe9e4' };
+  const THEME_COLORS = { dark: '#101216', light: '#eceef0' };
 
   let rows = [];
+  let nodes = [];
+  let pool = new Map();
+  let marked = null;
+  let scrolled = false;
   let selected = 0;
   let hintTimer = null;
   let stale = false;
@@ -41,15 +47,8 @@ const App = (() => {
     const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     const next = dark ? 'dark' : 'light';
     if (root.dataset.theme === next) return;
-    const paint = () => {
-      root.dataset.theme = next;
-      for (const m of themeMetas) m.content = dark ? THEME_COLORS.dark : THEME_COLORS.light;
-    };
-    if (document.startViewTransition && document.visibilityState === 'visible' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(paint);
-    } else {
-      paint();
-    }
+    root.dataset.theme = next;
+    for (const m of themeMetas) m.content = THEME_COLORS[next];
   }
 
   function toggleTheme() {
@@ -74,7 +73,7 @@ const App = (() => {
     dateEl.hidden = !s.date;
     greetingEl.hidden = !s.greeting;
     hero.hidden = !s.clock && !s.date && !s.greeting;
-    Engine.configure({
+    Search.configure({
       strictness: s.strictness, transliterate: s.transliterate, kindOrder: s.kindOrder,
       usage: s.learn ? Store.state.usage : {}
     });
@@ -84,7 +83,7 @@ const App = (() => {
   }
 
   function reindex() {
-    Engine.setItems(Compose.buildItems(Store.state));
+    Search.setItems(Compose.buildItems(Store.state));
     stale = false;
   }
 
@@ -162,9 +161,10 @@ const App = (() => {
       engineId = null;
     } else engineId = next.id;
     run();
+    Search.flush();
     const target = rows.findIndex(r => r.kind === 'web' && r.engineId === next.id);
     if (target >= 0) selected = target;
-    updateSelection();
+    updateSelection(true);
     return true;
   }
 
@@ -186,12 +186,6 @@ const App = (() => {
     if (document.title !== title) document.title = title;
   }
 
-  function hueOffset(label) {
-    let h = 0;
-    for (const c of label) h = (h * 31 + c.codePointAt(0)) >>> 0;
-    return (h % 25) - 12;
-  }
-
   function nextPlaceholder() {
     const hints = I18n.t('hints');
     hintIndex = (hintIndex + 1) % hints.length;
@@ -201,17 +195,31 @@ const App = (() => {
   function render() {
     const homeMode = isHome();
     list.classList.toggle('tiles', homeMode);
-    const fragment = document.createDocumentFragment();
-    const count = rows.length;
     const reverse = S().barBottom && !homeMode;
-    for (let i = 0; i < count; i++) {
-      const logical = reverse ? count - 1 - i : i;
-      fragment.append(homeMode ? renderTile(rows[logical], logical) : renderRow(rows[logical], logical));
-    }
-    list.replaceChildren(fragment);
+    const nextPool = new Map();
+    nodes = rows.map((item, i) => {
+      if (homeMode) return renderTile(item, i);
+      if (item.kind === 'person') return renderRow(item, i);
+      const sign = signature(item);
+      const node = pool.get(sign) || renderRow(item, i);
+      pool.delete(sign);
+      nextPool.set(sign, node);
+      node.id = 'r-' + i;
+      node.dataset.index = i;
+      node.setAttribute('aria-selected', i === selected ? 'true' : 'false');
+      return node;
+    });
+    pool = nextPool;
+    list.replaceChildren(...(reverse ? [...nodes].reverse() : nodes));
     if (homeMode) renderHome();
     else home.hidden = true;
-    updateSelection();
+    marked = null;
+    updateSelection(reverse || scrolled);
+    scrolled = false;
+  }
+
+  function signature(item) {
+    return [item.kind, item.key, item.label, item.sub || '', item.pinned ? 1 : 0, item.done ? 1 : 0, item.swatch || '', item.pigment || ''].join('\u0001');
   }
 
   function glyphNode(item) {
@@ -224,10 +232,9 @@ const App = (() => {
 
   function renderTile(item, logical) {
     const li = UI.el('li', {
-      class: 'tile ' + item.kind + (item.pinned ? ' pinned' : ''), role: 'option', id: 'r-' + logical, 'data-index': logical,
+      class: 'tile ' + item.kind + (item.pinned ? ' pinned' : ''), 'data-pigment': item.pigment, role: 'option', id: 'r-' + logical, 'data-index': logical,
       'aria-selected': logical === selected ? 'true' : 'false'
     });
-    li.style.setProperty('--o', hueOffset(item.label));
     li.append(glyphNode(item), UI.el('div', { class: 'title', text: item.label, dir: 'auto' }));
     if (logical < 9) li.append(UI.el('kbd', { class: 'num', text: String(logical + 1), 'aria-hidden': 'true' }));
     return li;
@@ -235,7 +242,7 @@ const App = (() => {
 
   function renderRow(item, logical) {
     const li = UI.el('li', {
-      class: 'result ' + item.kind + (item.pinned ? ' pinned' : '') + (item.done ? ' done' : ''), role: 'option', id: 'r-' + logical,
+      class: 'result ' + item.kind + (item.pinned ? ' pinned' : '') + (item.done ? ' done' : ''), 'data-pigment': item.pigment, role: 'option', id: 'r-' + logical,
       'data-index': logical, 'aria-selected': logical === selected ? 'true' : 'false'
     });
     const texts = UI.el('div', { class: 'texts' },
@@ -383,24 +390,37 @@ const App = (() => {
     return digits;
   }
 
-  function updateSelection() {
-    for (const li of list.children) {
-      if (li.dataset.index === undefined) continue;
-      li.setAttribute('aria-selected', Number(li.dataset.index) === selected ? 'true' : 'false');
-    }
-    const active = document.getElementById('r-' + selected);
-    if (active) {
-      input.setAttribute('aria-activedescendant', active.id);
-      active.scrollIntoView({ block: 'nearest' });
+  function updateSelection(reveal) {
+    const node = nodes[selected] || null;
+    if (marked && marked !== node) marked.setAttribute('aria-selected', 'false');
+    if (node) {
+      node.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', node.id);
+      if (reveal) node.scrollIntoView({ block: 'nearest' });
     } else {
       input.removeAttribute('aria-activedescendant');
     }
+    marked = node;
+    const pigment = (rows[selected] && rows[selected].pigment) || '';
+    if (searchBar.dataset.pigment !== pigment) searchBar.dataset.pigment = pigment;
   }
 
   function run(keep) {
     if (stale) reindex();
     if (isHome()) engineId = null;
-    const composed = Compose.compose(input.value, Store.state, { engineId });
+    const parsed = Compose.parse(input.value, Store.state);
+    const plan = Compose.plan(parsed, Store.state);
+    if (!plan) {
+      Search.cancel();
+      paint(keep, parsed);
+      return;
+    }
+    const hits = Search.query(plan, found => paint(keep, parsed, found));
+    if (hits) paint(keep, parsed, hits);
+  }
+
+  function paint(keep, parsed, hits) {
+    const composed = Compose.compose(input.value, Store.state, { engineId, parsed, hits });
     rows = composed.rows;
     chips = composed.chips;
     active = composed.active;
@@ -919,7 +939,7 @@ const App = (() => {
     if (!rows.length) return;
     const visualDelta = S().barBottom ? -delta : delta;
     selected = Math.max(0, Math.min(rows.length - 1, selected + visualDelta));
-    updateSelection();
+    updateSelection(true);
   }
 
   function columns() {
@@ -931,7 +951,7 @@ const App = (() => {
     if (!rows.length) return;
     const flip = root.dir === 'rtl' ? -1 : 1;
     selected = Math.max(0, Math.min(rows.length - 1, selected + dx * flip + dy * columns()));
-    updateSelection();
+    updateSelection(true);
   }
 
   function rowOf(target) {
@@ -952,6 +972,8 @@ const App = (() => {
     }
     activate(item, e.ctrlKey || e.metaKey);
   });
+
+  region.addEventListener('scroll', () => { scrolled = true; }, { passive: true });
 
   list.addEventListener('contextmenu', e => {
     const hit = rowOf(e.target);
@@ -1002,6 +1024,7 @@ const App = (() => {
 
   input.addEventListener('keydown', e => {
     if (e.isComposing) return;
+    if (e.altKey || e.key === 'Enter' || e.key === 'Tab' || e.key.startsWith('Arrow')) Search.flush();
     const homeMode = isHome();
     if (e.key === 'ArrowDown') { e.preventDefault(); if (homeMode) moveGrid(0, 1); else move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (homeMode) moveGrid(0, -1); else move(-1); }
@@ -1027,7 +1050,7 @@ const App = (() => {
     }
   });
 
-  $('search-bar').addEventListener('submit', e => e.preventDefault());
+  searchBar.addEventListener('submit', e => e.preventDefault());
   $('panel-button').addEventListener('click', () => Panel.open());
   themeButton.addEventListener('click', () => { toggleTheme(); input.focus({ preventScroll: true }); });
 
@@ -1094,6 +1117,7 @@ const App = (() => {
     if (q === null) return false;
     input.value = q;
     run();
+    Search.flush();
     history.replaceState(null, '', location.pathname + location.hash);
     if (params.get('go') === '1' && rows[0]) activate(rows[0], false);
     return true;
@@ -1116,6 +1140,14 @@ const App = (() => {
     document.addEventListener('keydown', unlock, { once: true, capture: true });
     setInterval(() => { if (!document.hidden) tick(); }, 15000);
     setInterval(() => { if (!document.hidden && !input.value) nextPlaceholder(); }, 7000);
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1));
+    idle(() => Search.start(), { timeout: 300 });
+    if (document.readyState === 'complete') idle(settleIn);
+    else window.addEventListener('load', () => idle(settleIn), { once: true });
+  }
+
+  function settleIn() {
+    Panel.warm();
     if ('serviceWorker' in navigator && window.isSecureContext) {
       const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js').catch(() => {});
